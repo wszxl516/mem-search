@@ -17,7 +17,12 @@ impl TraceGuard {
             )
         };
         if ptrace_result == -1 {
-            return Err(io::Error::last_os_error()).context("ptrace attach failed");
+            let err = io::Error::last_os_error();
+            match err.raw_os_error() {
+                Some(libc::EPERM) => bail!("ptrace attach failed (EPERM) — need CAP_SYS_PTRACE or root"),
+                Some(libc::EACCES) => bail!("ptrace attach failed (EACCES) — need CAP_SYS_PTRACE or root"),
+                _ => bail!("ptrace attach failed: {err}"),
+            }
         }
 
         let mut status = 0;

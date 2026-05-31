@@ -1,9 +1,9 @@
-mod app;
 mod memory;
 mod parse;
 mod proc_maps;
 mod process;
 mod ptrace;
+mod ui;
 
 use anyhow::Result;
 
@@ -17,7 +17,7 @@ fn main() -> Result<()> {
     eframe::run_native(
         "mem_search",
         options,
-        Box::new(|_cc| Ok(Box::new(app::MemSearchApp::default()))),
+        Box::new(|_cc| Ok(Box::new(ui::MemSearchApp::default()))),
     )
     .map_err(|err| anyhow::anyhow!(err.to_string()))
 }
